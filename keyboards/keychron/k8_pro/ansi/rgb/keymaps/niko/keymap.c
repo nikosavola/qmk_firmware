@@ -350,3 +350,14 @@ bool process_detected_host_os_user(os_variant_t detected_os) {
     }
     return true;
 }
+
+// The core never clears the detection counters, and this board keeps running
+// on battery after the cable is pulled. Without this, reconnecting to another
+// OS scores its enumeration against the previous host's leftover packets.
+void notify_usb_device_state_change_user(struct usb_device_state state) {
+    static bool was_configured = false;
+    if (state.configure_state == USB_DEVICE_STATE_INIT && was_configured) {
+        erase_wlength_data();
+    }
+    was_configured = state.configure_state == USB_DEVICE_STATE_CONFIGURED;
+}
