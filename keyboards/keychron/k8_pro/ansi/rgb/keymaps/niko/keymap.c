@@ -332,3 +332,21 @@ void housekeeping_task_user(void) {
         rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_GAME_MODE_HIGHLIGHT);
     }
 }
+
+// USB only: over Bluetooth there is no enumeration to fingerprint, so this
+// never fires and the physical Mac/Win switch still picks the base layer.
+bool process_detected_host_os_user(os_variant_t detected_os) {
+    switch (detected_os) {
+        case OS_MACOS:
+        case OS_IOS:
+            default_layer_set(1UL << MAC_BASE);
+            break;
+        case OS_WINDOWS:
+        case OS_LINUX:
+            default_layer_set(1UL << WIN_BASE);
+            break;
+        default:
+            break;
+    }
+    return true;
+}
