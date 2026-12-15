@@ -81,7 +81,13 @@ enum custom_keycodes {
     MACRO_DP           = QK_USER_6,
     MACRO_360          = QK_USER_7,
     CODE_FENCE         = QK_USER_8, // Types ```; shifted, a full fenced code block.
+    MAC_DICTATION      = QK_USER_9,
 };
+
+// Consumer Page 0x0C usage 0xCF (Voice Command), the usage an Apple keyboard's
+// dictation/mic key sends. macOS starts Dictation on it directly, unlike the
+// Globe key (0x29D), so no shortcut needs assigning in System Settings.
+#define CONSUMER_VOICE_COMMAND 0x0CF
 
 #define FN_MAC MO(MAC_FN)
 #define FN_WIN MO(WIN_FN)
@@ -90,7 +96,7 @@ enum custom_keycodes {
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [MAC_BASE] = LAYOUT_tkl_ansi(
-        KC_ESC,   KC_BRID,  KC_BRIU,  KC_MCTL,  KC_LPAD,  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,             KC_SNAP,  KC_SIRI,  UG_NEXT,
+        KC_ESC,   KC_BRID,  KC_BRIU,  KC_MCTL,  KC_LPAD,  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,             KC_SNAP,  MAC_DICTATION,  UG_NEXT,
         KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,   KC_INS,   KC_HOME,  KC_PGUP,
         KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,   KC_DEL,   KC_END,   KC_PGDN,
         KC_ESC,   KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,            KC_ENT,
@@ -283,6 +289,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (record->event.pressed) {
                 motion_play(MOTION_360, ARRAY_SIZE(MOTION_360));
             }
+            return false;
+        case MAC_DICTATION:
+            host_consumer_send(record->event.pressed ? CONSUMER_VOICE_COMMAND : 0);
             return false;
         case CODE_FENCE:
             if (record->event.pressed) {
